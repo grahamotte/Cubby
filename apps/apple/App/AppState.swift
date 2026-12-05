@@ -196,11 +196,11 @@ final class AppState {
     }
 
     func view(for path: String) -> FolderView {
-        folderViews.view(for: path, identity: FolderIdentity(path: path), profile: config.profileID) ?? config.defaultView
+        folderViews.view(for: path, profile: config.profileID) ?? config.defaultView
     }
 
     func setView(_ view: FolderView, for path: String) {
-        folderViews.setView(view, for: path, identity: FolderIdentity(path: path), profile: config.profileID, defaultView: config.defaultView)
+        folderViews.setView(view, for: path, profile: config.profileID, defaultView: config.defaultView)
         scheduleFolderViewSave()
     }
 
