@@ -1,25 +1,8 @@
 import Foundation
 
-struct FolderIdentity: Codable, Hashable {
-    let device: Int64
-    let inode: UInt64
-
-    init(device: Int64, inode: UInt64) {
-        self.device = device
-        self.inode = inode
-    }
-
-    init?(path: String) {
-        var info = stat()
-        guard stat(path, &info) == 0 else { return nil }
-        self.init(device: Int64(info.st_dev), inode: UInt64(info.st_ino))
-    }
-}
-
 final class FolderViewStore {
     struct Entry: Codable, Equatable {
         var view: FolderView
-        var identity: FolderIdentity?
     }
 
     private struct File: Codable {
@@ -32,7 +15,6 @@ final class FolderViewStore {
     let url: URL
     private(set) var profiles: [String: [String: Entry]] = [:]
     private var legacy: [String: Entry]?
-    private var byIdentity: [String: [FolderIdentity: String]] = [:]
     private(set) var isDirty = false
 
     init(url: URL, legacyProfile: String?) {
@@ -49,9 +31,6 @@ final class FolderViewStore {
             }
         }
         profiles = profiles.filter { !$0.value.isEmpty }
-        for profile in profiles.keys {
-            rebuildIndex(profile)
-        }
     }
 
     var count: Int {
@@ -62,47 +41,21 @@ final class FolderViewStore {
         profiles[profile] ?? [:]
     }
 
-    func view(for path: String, identity: FolderIdentity?, profile: String) -> FolderView? {
-        if let entry = profiles[profile]?[path] {
-            if entry.identity == nil || identity == nil || entry.identity == identity {
-                return entry.view
-            }
-            update(profile) { $0[path] = nil }
-            isDirty = true
-            rebuildIndex(profile)
-        }
-        guard let identity, let oldPath = byIdentity[profile]?[identity], let entry = profiles[profile]?[oldPath] else { return nil }
-        update(profile) {
-            $0[oldPath] = nil
-            $0[path] = entry
-        }
-        byIdentity[profile, default: [:]][identity] = path
-        isDirty = true
-        return entry.view
+    func view(for path: String, profile: String) -> FolderView? {
+        profiles[profile]?[path]?.view
     }
 
-    func setView(_ view: FolderView, for path: String, identity: FolderIdentity?, profile: String, defaultView: FolderView) {
-        if let oldIdentity = profiles[profile]?[path]?.identity {
-            byIdentity[profile]?[oldIdentity] = nil
-        }
+    func setView(_ view: FolderView, for path: String, profile: String, defaultView: FolderView) {
         if view == defaultView {
             guard profiles[profile]?[path] != nil else { return }
             update(profile) { $0[path] = nil }
         } else {
-            let stalePath = identity.flatMap { byIdentity[profile]?[$0] }
-            update(profile) { entries in
-                if let stalePath, stalePath != path {
-                    entries[stalePath] = nil
-                }
-                entries[path] = Entry(view: view, identity: identity)
-            }
-            if let identity { byIdentity[profile, default: [:]][identity] = path }
+            update(profile) { $0[path] = Entry(view: view) }
         }
         isDirty = true
     }
 
     func removeProfile(_ profile: String) {
-        byIdentity[profile] = nil
         guard profiles.removeValue(forKey: profile) != nil else { return }
         isDirty = true
     }
@@ -113,10 +66,6 @@ final class FolderViewStore {
         profiles = profiles.mapValues { $0.filter { exists($0.key) } }.filter { !$0.value.isEmpty }
         guard count != before else { return }
         isDirty = true
-        byIdentity = [:]
-        for profile in profiles.keys {
-            rebuildIndex(profile)
-        }
     }
 
     func save() throws {
@@ -129,13 +78,5 @@ final class FolderViewStore {
         var entries = profiles[profile] ?? [:]
         change(&entries)
         profiles[profile] = entries.isEmpty ? nil : entries
-    }
-
-    private func rebuildIndex(_ profile: String) {
-        var index: [FolderIdentity: String] = [:]
-        for (path, entry) in profiles[profile] ?? [:] {
-            if let identity = entry.identity { index[identity] = path }
-        }
-        byIdentity[profile] = index.isEmpty ? nil : index
     }
 }
