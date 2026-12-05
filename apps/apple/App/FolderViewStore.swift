@@ -67,6 +67,12 @@ final class FolderViewStore {
             if entry.identity == nil || identity == nil || entry.identity == identity {
                 return entry.view
             }
+            if let identity, entry.identity?.inode == identity.inode {
+                update(profile) { $0[path]?.identity = identity }
+                isDirty = true
+                rebuildIndex(profile)
+                return entry.view
+            }
             update(profile) { $0[path] = nil }
             isDirty = true
             rebuildIndex(profile)

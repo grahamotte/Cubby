@@ -86,6 +86,20 @@ final class FolderViewStoreTests: XCTestCase {
         XCTAssertTrue(store.entries(for: "p").isEmpty)
     }
 
+    func testKeepsViewWhenDeviceChangesAtSamePath() throws {
+        let url = makeTemporaryDirectory().appending(path: "folders.json")
+        let store = FolderViewStore(url: url, legacyProfile: nil)
+        store.setView(icons, for: "/a", identity: one, profile: "p", defaultView: .standard)
+        try store.save()
+        let remounted = FolderIdentity(device: 2, inode: 10)
+        let reloaded = FolderViewStore(url: url, legacyProfile: nil)
+        XCTAssertEqual(reloaded.view(for: "/a", identity: remounted, profile: "p"), icons)
+        XCTAssertTrue(reloaded.isDirty)
+        XCTAssertEqual(reloaded.entries(for: "p")["/a"]?.identity, remounted)
+        XCTAssertEqual(reloaded.view(for: "/b", identity: remounted, profile: "p"), icons)
+        XCTAssertEqual(Array(reloaded.entries(for: "p").keys), ["/b"])
+    }
+
     func testSettingViewMovesEntryWithSameIdentity() {
         let store = makeStore()
         store.setView(icons, for: "/old", identity: one, profile: "p", defaultView: .standard)
