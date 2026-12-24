@@ -2,8 +2,9 @@
 import config from "../../../config.json";
 import InstallCommand from "../components/InstallCommand.astro";
 import Layout from "../layouts/Layout.astro";
+import { repoUrl } from "../lib/repo";
 
-const repoUrl = config.apps.marketingUrl;
+const repo = repoUrl(config.githubRepo);
 const install = "brew install grahamotte/tap/cubby";
 
 const features = [
@@ -71,7 +72,7 @@ const swatchStyle = (theme: (typeof themes)[number]) =>
       </p>
       <div class="mt-9 flex flex-col items-start gap-x-6 sm:flex-row sm:flex-wrap sm:items-center gap-y-4">
         <InstallCommand command={install} class="bg-card" />
-        <a href={`${repoUrl}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
+        <a href={`${repo}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
       </div>
       <p class="mt-5 text-sm text-ink-2">
         Free and open source. Version {config.apps.version}, for macOS 27 or later. Signed and notarized by Apple.

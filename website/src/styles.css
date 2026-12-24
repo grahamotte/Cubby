@@ -2,7 +2,9 @@
 
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --container-site: 72rem;
   --color-page: light-dark(#fcfcfb, #1e1f21);
   --color-sidebar: light-dark(#f1f1ef, #17181a);
   --color-card: light-dark(#ffffff, #28292b);
