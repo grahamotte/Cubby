@@ -12,7 +12,11 @@
   "site": {
     "title": "Cubby",
     "description": "A fast, simple file manager for macOS.",
-    "themeColor": "oklch(0 0 0)"
+    "themeColor": "#fcfcfb",
+    "themeColorDark": "#1e1f21",
+    "appLayout": true,
+    "image": "/screenshot.webp",
+    "footerNote": "Free forever. Open source under the MIT license."
   },
   "subdomains": [
     {
