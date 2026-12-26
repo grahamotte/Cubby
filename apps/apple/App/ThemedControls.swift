@@ -1,5 +1,16 @@
 import AppKit
 
+final class DragTransparentImageView: NSImageView {
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        unregisterDraggedTypes()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError()
+    }
+}
+
 final class ThemedSwitch: NSControl {
     private static let size = NSSize(width: 32, height: 18)
 

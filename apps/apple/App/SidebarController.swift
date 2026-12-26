@@ -523,7 +523,7 @@ final class SidebarController: NSViewController, NSOutlineViewDataSource, NSOutl
         label.lineBreakMode = .byTruncatingTail
         cell.addSubview(label)
         cell.textField = label
-        let image = NSImageView()
+        let image = DragTransparentImageView()
         image.translatesAutoresizingMaskIntoConstraints = false
         cell.addSubview(image)
         cell.imageView = image

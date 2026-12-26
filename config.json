@@ -33,7 +33,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "0.11.6",
+    "build": "0.11.7",
     "homebrew": {
       "desc": "Fast, simple file manager with list, icon, and column views",
       "macos": "golden_gate",
@@ -64,7 +64,7 @@
       },
       "android": {}
     },
-    "version": "0.11.6",
-    "whatsNew": "Changing how a folder is sorted now scrolls back to the top."
+    "version": "0.11.7",
+    "whatsNew": "Folders now stay highlighted and accept drops when you drag files over their icons."
   }
 }

@@ -72,7 +72,7 @@ final class PreviewView: NSView {
 }
 
 final class ThumbnailView: NSView {
-    private let imageView = NSImageView()
+    private let imageView = DragTransparentImageView()
     private var rounded = false
 
     override init(frame: NSRect) {

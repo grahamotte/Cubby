@@ -448,12 +448,12 @@ final class ColumnBrowser: NSViewController, FileBrowser, NSTableViewDataSource,
 
 final class ColumnCell: NSTableCellView {
     static let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
-    let chevron = NSImageView(image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil) ?? NSImage())
+    let chevron = DragTransparentImageView(image: NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil) ?? NSImage())
 
     init(identifier: NSUserInterfaceItemIdentifier) {
         super.init(frame: .zero)
         self.identifier = identifier
-        let image = NSImageView()
+        let image = DragTransparentImageView()
         let label = NSTextField(labelWithString: "")
         label.lineBreakMode = .byTruncatingMiddle
         label.font = ColumnCell.font
