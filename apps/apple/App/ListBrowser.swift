@@ -560,6 +560,7 @@ final class NameCell: NSTableCellView {
     private var iconWidth: NSLayoutConstraint!
     private var iconHeight: NSLayoutConstraint!
     private var item: FileItem?
+    private var ticket: ThumbnailTicket?
     private var thumbnailSize: CGFloat = 0
 
     init(identifier: NSUserInterfaceItemIdentifier) {
@@ -595,9 +596,12 @@ final class NameCell: NSTableCellView {
     }
 
     func configure(_ item: FileItem, iconSize: CGFloat, scale: CGFloat) {
-        let previous = self.item
-        if let previous, previous !== item || thumbnailSize != iconSize {
-            ThumbnailCache.shared.cancel(for: previous, size: thumbnailSize)
+        let previousTicket = ticket
+        ticket = nil
+        defer {
+            if let previousTicket {
+                ThumbnailCache.shared.cancel(previousTicket)
+            }
         }
         self.item = item
         thumbnailSize = iconSize
@@ -609,7 +613,7 @@ final class NameCell: NSTableCellView {
         }
         icon.image = IconCache.shared.icon(for: item)
         guard ThumbnailCache.wantsThumbnail(item) else { return }
-        ThumbnailCache.shared.thumbnail(for: item, size: iconSize, scale: scale) { [weak self] thumbnail in
+        ticket = ThumbnailCache.shared.thumbnail(for: item, size: iconSize, scale: scale) { [weak self] thumbnail in
             guard let self, self.item === item, self.thumbnailSize == iconSize else { return }
             self.icon.image = thumbnail.image
         }
