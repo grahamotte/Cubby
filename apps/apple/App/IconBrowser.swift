@@ -358,6 +358,10 @@ class TileBrowser: NSViewController, FileBrowser, NSCollectionViewDataSource, NS
         collectionView.scroll(NSPoint(x: 0, y: frame.minY + CGFloat(target.offset) - ScrollAnchoring.topInset(collectionView)))
     }
 
+    func scrollToTop() {
+        ScrollAnchoring.scrollToTop(collectionView)
+    }
+
     func beginRename(path: String) {
         select(paths: [path], scroll: true)
         guard let index = items.firstIndex(where: { $0.path == path }) else { return }

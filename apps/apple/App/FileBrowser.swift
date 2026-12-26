@@ -35,6 +35,7 @@ protocol FileBrowser: NSViewController {
     func viewDidChange()
     func scrollAnchor() -> ScrollAnchor?
     func restoreScroll(_ anchor: ScrollAnchor)
+    func scrollToTop()
 }
 
 extension FileBrowser {
@@ -46,6 +47,10 @@ extension FileBrowser {
 enum ScrollAnchoring {
     static func topInset(_ view: NSView) -> CGFloat {
         view.enclosingScrollView?.contentView.contentInsets.top ?? 0
+    }
+
+    static func scrollToTop(_ view: NSView) {
+        view.scroll(NSPoint(x: view.visibleRect.minX, y: -topInset(view)))
     }
 
     static func anchor(top: Int, count: Int, offset: CGFloat, path: (Int) -> String?) -> ScrollAnchor? {
