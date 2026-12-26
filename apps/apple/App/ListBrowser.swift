@@ -560,7 +560,7 @@ final class ListBrowser: NSViewController, FileBrowser, NSOutlineViewDataSource,
 }
 
 final class NameCell: NSTableCellView {
-    private let icon = NSImageView()
+    private let icon = DragTransparentImageView()
     private var iconWidth: NSLayoutConstraint!
     private var iconHeight: NSLayoutConstraint!
     private var item: FileItem?
