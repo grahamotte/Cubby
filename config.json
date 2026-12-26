@@ -33,7 +33,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "0.11.5",
+    "build": "0.11.6",
     "homebrew": {
       "desc": "Fast, simple file manager with list, icon, and column views",
       "macos": "golden_gate",
@@ -64,7 +64,7 @@
       },
       "android": {}
     },
-    "version": "0.11.5",
-    "whatsNew": "Images whose contents don't match their file extension now show thumbnails, and thumbnails no longer get stuck on the default icon after moving files."
+    "version": "0.11.6",
+    "whatsNew": "Changing how a folder is sorted now scrolls back to the top."
   }
 }
