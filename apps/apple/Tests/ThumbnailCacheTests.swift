@@ -59,8 +59,8 @@ final class ThumbnailCacheTests: XCTestCase {
 
     func testCancelStopsRequestAndDropsCompletion() {
         let cache = makeCache()
-        cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("cancelled completion called") }
-        cache.cancel(for: photo, size: 64)
+        let ticket = cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("cancelled completion called") }
+        ticket.map(cache.cancel)
         XCTAssertTrue(requests[0].cancelled)
         requests[0].completion(nil, false)
         drainMainQueue()
@@ -69,8 +69,8 @@ final class ThumbnailCacheTests: XCTestCase {
 
     func testRequestAgainAfterCancelGetsThumbnailWhenCancelledCallbackArrivesFirst() {
         let cache = makeCache()
-        cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("cancelled completion called") }
-        cache.cancel(for: photo, size: 64)
+        let ticket = cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("cancelled completion called") }
+        ticket.map(cache.cancel)
         let delivered = expectation(description: "delivered")
         cache.thumbnail(for: photo, size: 64, scale: 2) { _ in delivered.fulfill() }
         XCTAssertEqual(requests.count, 2)
@@ -78,6 +78,44 @@ final class ThumbnailCacheTests: XCTestCase {
         requests[1].completion(image, true)
         wait(for: [delivered], timeout: 1)
         XCTAssertNotNil(cache.cached(for: photo, size: 64))
+    }
+
+    func testCancelKeepsRequestForOtherWaiters() {
+        let cache = makeCache()
+        let ticket = cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("cancelled completion called") }
+        let delivered = expectation(description: "delivered")
+        cache.thumbnail(for: photo, size: 64, scale: 2) { _ in delivered.fulfill() }
+        ticket.map(cache.cancel)
+        XCTAssertFalse(requests[0].cancelled)
+        requests[0].completion(image, true)
+        wait(for: [delivered], timeout: 1)
+    }
+
+    func testCancelAfterFailureLeavesLaterRequestAlone() {
+        let cache = makeCache()
+        let ticket = cache.thumbnail(for: photo, size: 64, scale: 2) { _ in XCTFail("no image to deliver") }
+        requests[0].completion(nil, false)
+        drainMainQueue()
+        let delivered = expectation(description: "delivered")
+        cache.thumbnail(for: photo, size: 64, scale: 2) { _ in delivered.fulfill() }
+        ticket.map(cache.cancel)
+        XCTAssertFalse(requests[1].cancelled)
+        requests[1].completion(image, true)
+        wait(for: [delivered], timeout: 1)
+    }
+
+    func testImageContentIgnoresMismatchedExtension() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 400, pixelsHigh: 200, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        let url = directory.appending(path: "photo.png")
+        try XCTUnwrap(bitmap.representation(using: .jpeg, properties: [:])).write(to: url)
+        let thumbnail = try XCTUnwrap(ImageContent.thumbnail(at: url, pixels: 128, scale: 2))
+        XCTAssertEqual(thumbnail.size, NSSize(width: 64, height: 32))
+        let text = directory.appending(path: "text.png")
+        try Data("not an image".utf8).write(to: text)
+        XCTAssertNil(ImageContent.thumbnail(at: text, pixels: 128, scale: 2))
     }
 
     func testFailedGenerationAllowsRetry() {

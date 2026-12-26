@@ -10,6 +10,7 @@ final class FileTileItem: NSCollectionViewItem {
     private let selectionBackground = FillView()
     private let labelBackground = FillView()
     private var item: FileItem?
+    private var ticket: ThumbnailTicket?
     private var iconSize: CGFloat = 64
     private var labelWidth: CGFloat = 0
     private var labelSelected = false
@@ -62,9 +63,8 @@ final class FileTileItem: NSCollectionViewItem {
 
     func configure(_ item: FileItem, iconSize: CGFloat, cut: Bool, query: String) {
         let previous = self.item
-        if let previous, previous !== item {
-            ThumbnailCache.shared.cancel(for: previous, size: self.iconSize)
-        }
+        let previousTicket = ticket
+        ticket = nil
         self.item = item
         self.iconSize = iconSize
         view.alphaValue = item.isHidden || cut ? 0.5 : 1
@@ -75,10 +75,13 @@ final class FileTileItem: NSCollectionViewItem {
         }
         if ThumbnailCache.wantsThumbnail(item) {
             let scale = view.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
-            ThumbnailCache.shared.thumbnail(for: item, size: iconSize, scale: scale) { [weak self] thumbnail in
+            ticket = ThumbnailCache.shared.thumbnail(for: item, size: iconSize, scale: scale) { [weak self] thumbnail in
                 guard let self, self.item === item else { return }
                 self.thumbnail.show(thumbnail)
             }
+        }
+        if let previousTicket {
+            ThumbnailCache.shared.cancel(previousTicket)
         }
         if previous?.name != item.name || self.query != query {
             labelWidth = 0
@@ -90,9 +93,10 @@ final class FileTileItem: NSCollectionViewItem {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        if let item {
-            ThumbnailCache.shared.cancel(for: item, size: iconSize)
+        if let ticket {
+            ThumbnailCache.shared.cancel(ticket)
         }
+        ticket = nil
         item = nil
         isRenaming = false
         thumbnail.show(nil)
