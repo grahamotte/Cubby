@@ -25,6 +25,7 @@ final class PaneController: NSViewController, FileBrowserHost, NSMenuItemValidat
     private var scrollMemory = ScrollMemory()
     private var restoresScroll = false
     private var scrolledWhileLoading = false
+    private var scrollsToTop = false
     private var observers: [NSObjectProtocol] = []
     var query = "" {
         didSet {
@@ -133,10 +134,11 @@ final class PaneController: NSViewController, FileBrowserHost, NSMenuItemValidat
             history.visit(standardized)
         }
         if model.isLoaded {
-            scrollMemory.save(browser?.scrollAnchor(), for: model.path)
+            scrollMemory.save(scrollsToTop ? nil : browser?.scrollAnchor(), for: model.path)
         }
         restoresScroll = true
         scrolledWhileLoading = false
+        scrollsToTop = false
         query = ""
         pendingRename = nil
         model.stop()
@@ -241,6 +243,10 @@ final class PaneController: NSViewController, FileBrowserHost, NSMenuItemValidat
                     if !self.scrolledWhileLoading, let anchor = self.scrollMemory.anchor(for: self.model.path) {
                         self.browser?.restoreScroll(anchor)
                     }
+                }
+                if self.scrollsToTop {
+                    self.scrollsToTop = false
+                    self.browser?.scrollToTop()
                 }
                 self.setLoading(false)
                 self.applyPending(in: self.model.path)
@@ -376,6 +382,9 @@ final class PaneController: NSViewController, FileBrowserHost, NSMenuItemValidat
     }
 
     func setSort(_ key: SortKey, ascending: Bool) {
+        if key != folderView.sort || ascending != folderView.ascending {
+            scrollsToTop = true
+        }
         folderView.sort = key
         folderView.ascending = ascending
         AppState.shared.setView(folderView, for: model.path)

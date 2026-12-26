@@ -118,6 +118,11 @@ final class ColumnBrowser: NSViewController, FileBrowser, NSTableViewDataSource,
         restore(anchor, in: first)
     }
 
+    func scrollToTop() {
+        guard let first = columns.first else { return }
+        ScrollAnchoring.scrollToTop(first.table)
+    }
+
     private func scrollAnchor(in column: Column) -> ScrollAnchor? {
         let items = items(in: column)
         return ScrollAnchoring.anchor(in: column.table) { items.indices.contains($0) ? items[$0].path : nil }

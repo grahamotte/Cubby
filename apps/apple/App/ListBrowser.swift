@@ -239,6 +239,10 @@ final class ListBrowser: NSViewController, FileBrowser, NSOutlineViewDataSource,
 
     private var iconSize: CGFloat { CGFloat(host?.folderView.listIconSize ?? 16) }
 
+    func scrollToTop() {
+        ScrollAnchoring.scrollToTop(outlineView)
+    }
+
     func beginRename(path: String) {
         select(paths: [path], scroll: true)
         guard let row = outlineView.selectedRowIndexes.first, let item = outlineView.item(atRow: row) as? FileItem,
